@@ -4006,6 +4006,13 @@ function tapisResitPusatSJAM(){
 
 function bukaJadualAdmin(){
 
+// Kosongkan ID edit apabila membuka borang jadual baharu
+if(!window.rekodEditJadualSJAM){
+
+    window.idJadualSedangEditSJAM = "";
+
+}
+
   const adminArea =
     document.getElementById("adminArea");
 
@@ -4138,18 +4145,20 @@ function bukaJadualAdmin(){
     <div id="pratontonJadualSJAM"></div>
 
     
-    <div class="settingBox"
-      style="font-size:13px;">
+    
+<div class="settingBox"
+ style="font-size:13px;">
 
-      💾 Jadual disimpan dalam
-      localStorage pelayar ini sahaja.
+     💾 Jadual disimpan secara automatik
+     ke Google Sheets.
 
-      <br><br>
+     <br><br>
 
-      Tidak melibatkan Google Sheet
-      atau perubahan kod GS.
+     Rekod boleh dibuka semula selepas
+     refresh WebApp atau menggunakan
+     peranti lain.
 
-    </div>
+</div>
 
     <button
       type="button"
@@ -4370,51 +4379,40 @@ function tambahKesBaharuSJAM(){
 
       </div>
 
-      
-<label>Nama Pesakit</label>
+      <label>Nama Pesakit</label>
 
-<input
- id="pesakitKesSJAM${n}"
- placeholder="Nama pesakit"
- style="text-transform:uppercase;"
- oninput="this.value=this.value.toUpperCase();"
->
+      <input
+        id="pesakitKesSJAM${n}"
+        placeholder="Nama pesakit"
+      >
 
-<label>Dari</label>
+      <label>Dari</label>
 
-<input
- id="dariKesSJAM${n}"
- placeholder="Lokasi ambil pesakit"
- style="text-transform:uppercase;"
- oninput="this.value=this.value.toUpperCase();"
->
+      <input
+        id="dariKesSJAM${n}"
+        placeholder="Lokasi ambil pesakit"
+      >
 
-<label>Ke Mana</label>
+      <label>Ke Mana</label>
 
-<input
- id="keKesSJAM${n}"
- placeholder="Destinasi"
- style="text-transform:uppercase;"
- oninput="this.value=this.value.toUpperCase();"
->
+      <input
+        id="keKesSJAM${n}"
+        placeholder="Destinasi"
+      >
 
-<label>Tujuan</label>
+      <label>Tujuan</label>
 
-<input
- id="tujuanKesSJAM${n}"
- placeholder="Contoh: Temujanji / Discaj"
- style="text-transform:uppercase;"
- oninput="this.value=this.value.toUpperCase();"
->
+      <input
+        id="tujuanKesSJAM${n}"
+        placeholder="Contoh: Temujanji / Discaj"
+      >
 
-<label>Ambulans</label>
+      <label>Ambulans</label>
 
-<input
- id="ambulansKesSJAM${n}"
- placeholder="No. ambulans"
- style="text-transform:uppercase;"
- oninput="this.value=this.value.toUpperCase();"
->
+      <input
+        id="ambulansKesSJAM${n}"
+        placeholder="No. ambulans"
+      >
 
       <label>Harga (RM)</label>
 
@@ -8473,17 +8471,23 @@ function simpanRekodJadualAmbulansSJAM(jadual){
 }
 
 // Dapatkan jadual berdasarkan tarikh
+
+// ==========================================
+// CARI JADUAL AMBULANS DARIPADA GOOGLE SHEETS
+// ==========================================
+
 function cariJadualAmbulansSJAM(tarikh){
 
-  const senarai = ambilSemuaJadualAmbulansSJAM();
+    const senarai =
+      window.senaraiJadualAmbulansDariGS_SJAM;
 
-  if(!senarai){
-    return null;
-  }
+    if(!Array.isArray(senarai)){
+      return null;
+    }
 
-  return senarai.find(
-    item => item.tarikh === tarikh
-  ) || null;
+    return senarai.find(
+      item => String(item.tarikh) === String(tarikh)
+    ) || null;
 
 }
 
@@ -8493,188 +8497,277 @@ function cariJadualAmbulansSJAM(tarikh){
 // LOCALSTORAGE SAHAJA
 // ========================================
 
-function simpanJadualBaharuSJAM(){
 
-  // Ambil semua maklumat borang
-  const data = kumpulJadualBaharuSJAM();
+// ==========================================
+// SAVE JADUAL AMBULANS SERVICE SJAM
+// SIMPAN KE GOOGLE SHEETS
+// ==========================================
 
-  // Semak hari dan tarikh
-  if(!data.hari || !data.tarikh){
+async function simpanJadualBaharuSJAM(){
 
-    alert(
-      "❌ Sila pilih Hari dan Tarikh Bertugas."
+    const data = kumpulJadualBaharuSJAM();
+
+    const token = localStorage.getItem(
+      "tokenAdminSJAM"
     );
 
-    return;
+    if(!token){
+      alert("Sila login semula sebagai Admin.");
+      return;
+    }
 
-  }
+    // SEMAK HARI DAN TARIKH
+    if(!data.hari || !data.tarikh){
 
-  // Pastikan hari sepadan dengan tarikh
-  const namaHari = [
-    "Ahad",
-    "Isnin",
-    "Selasa",
-    "Rabu",
-    "Khamis",
-    "Jumaat",
-    "Sabtu"
-  ];
+        alert(
+          "Sila pilih Hari dan Tarikh Bertugas."
+        );
 
-  const pecahan = data.tarikh
-    .split("-")
-    .map(Number);
+        return;
+    }
 
-  if(
-    pecahan.length !== 3 ||
-    pecahan.some(n => !Number.isInteger(n))
-  ){
+    // PASTIKAN HARI SEPADAN DENGAN TARIKH
+    const namaHari = [
+      "Ahad",
+      "Isnin",
+      "Selasa",
+      "Rabu",
+      "Khamis",
+      "Jumaat",
+      "Sabtu"
+    ];
 
-    alert("❌ Format tarikh tidak sah.");
-    return;
-
-  }
-
-  const tarikhSemak = new Date(
-    pecahan[0],
-    pecahan[1] - 1,
-    pecahan[2]
-  );
-
-  if(
-    tarikhSemak.getFullYear() !== pecahan[0] ||
-    tarikhSemak.getMonth() !== pecahan[1] - 1 ||
-    tarikhSemak.getDate() !== pecahan[2]
-  ){
-
-    alert("❌ Tarikh tidak sah.");
-    return;
-
-  }
-
-  if(namaHari[tarikhSemak.getDay()] !== data.hari){
-
-    alert(
-      "❌ Hari tidak sepadan dengan tarikh.\n" +
-      "Sila semak pilihan Hari & Tarikh."
-    );
-
-    return;
-
-  }
-
-  // Semak sekurang-kurangnya satu kes
-  if(!data.kes || data.kes.length === 0){
-
-    alert(
-      "❌ Sila masukkan sekurang-kurangnya satu kes."
-    );
-
-    return;
-
-  }
-
-  // Semak maklumat wajib setiap kes
-  for(let i = 0; i < data.kes.length; i++){
-
-    const kes = data.kes[i];
+    const pecahan = data.tarikh
+      .split("-")
+      .map(Number);
 
     if(
-      !kes.masa ||
-      !kes.krew.length ||
-      !kes.pesakit ||
-      !kes.dari ||
-      !kes.ke ||
-      !kes.tujuan ||
-      !kes.ambulans ||
-      kes.harga === ""
+      pecahan.length !== 3 ||
+      pecahan.some(n => !Number.isInteger(n))
     ){
 
-      alert(
-        "❌ Sila lengkapkan maklumat KES " +
-        (i + 1) +
-        ".\n\n" +
-        "Masa, Krew, Pesakit, Dari, Ke, " +
-        "Tujuan, Ambulans dan Harga diperlukan."
-      );
+        alert("Format tarikh tidak sah.");
+        return;
+    }
 
-      return;
+    const tarikhSemak = new Date(
+      pecahan[0],
+      pecahan[1] - 1,
+      pecahan[2]
+    );
 
+    if(
+      tarikhSemak.getFullYear() !== pecahan[0] ||
+      tarikhSemak.getMonth() !== pecahan[1] - 1 ||
+      tarikhSemak.getDate() !== pecahan[2]
+    ){
+
+        alert("Tarikh tidak sah.");
+        return;
     }
 
     if(
-      !Number.isFinite(Number(kes.harga)) ||
-      Number(kes.harga) < 0
+      namaHari[tarikhSemak.getDay()] !== data.hari
     ){
 
-      alert(
-        "❌ Harga KES " +
-        (i + 1) +
-        " tidak sah."
-      );
+        alert(
+          "Hari tidak sepadan dengan tarikh.\n" +
+          "Sila semak pilihan Hari & Tarikh."
+        );
 
-      return;
+        return;
+    }
+
+    // SEMAK SEKURANG-KURANGNYA SATU KES
+    if(!data.kes || data.kes.length === 0){
+
+        alert(
+          "Sila masukkan sekurang-kurangnya satu kes."
+        );
+
+        return;
+    }
+
+    // SEMAK MAKLUMAT WAJIB SETIAP KES
+    for(let i = 0; i < data.kes.length; i++){
+
+        const kes = data.kes[i];
+
+        if(
+          !kes.masa ||
+          !kes.krew.length ||
+          !kes.pesakit ||
+          !kes.dari ||
+          !kes.ke ||
+          !kes.tujuan ||
+          !kes.ambulans ||
+          kes.harga === ""
+        ){
+
+            alert(
+              "Sila lengkapkan maklumat KES " +
+              (i + 1) +
+              ".\n\n" +
+              "Masa, Krew, Pesakit, Dari, Ke, " +
+              "Tujuan, Ambulans dan Harga diperlukan."
+            );
+
+            return;
+        }
+
+        if(
+          !Number.isFinite(Number(kes.harga)) ||
+          Number(kes.harga) < 0
+        ){
+
+            alert(
+              "Harga KES " +
+              (i + 1) +
+              " tidak sah."
+            );
+
+            return;
+        }
 
     }
 
-  }
+    // SEMAK STATUS EDIT
+    const idJadualSedangEdit =
+  window.idJadualSedangEditSJAM || "";
 
-  // Semak jadual sedia ada
-  const senaraiLama =
-    ambilSemuaJadualAmbulansSJAM();
+    try{
 
-  if(senaraiLama === null){
+        // AMBIL REKOD DARI GOOGLE SHEETS
+        const semakan = await fetch(SCRIPT_URL,{
 
-    alert(
-      "❌ Simpanan lama tidak dapat dibaca.\n" +
-      "Jadual tidak disimpan."
-    );
+            method:"POST",
 
-    return;
+            body:JSON.stringify({
 
-  }
+                action:"lihatRekodJadualSJAM",
+                tokenAdmin:token
 
-  const rekodLama = senaraiLama.find(
-    item => item.tarikh === data.tarikh
-  );
+            })
 
-  if(rekodLama){
+        });
 
-    const setuju = confirm(
-      "⚠️ Jadual untuk " +
-      data.tarikh +
-      " sudah wujud.\n\n" +
-      "Adakah anda mahu menggantikan " +
-      "jadual lama dengan jadual ini?"
-    );
+        const senaraiRes = await semakan.json();
 
-    if(!setuju){
-      return;
-    }
+        if(!senaraiRes.success){
 
-  }
+            throw new Error(
+              senaraiRes.message ||
+              "Gagal membaca database jadual."
+            );
 
-  // Simpan metadata kemas kini
-  data.dikemasKini =
-    new Date().toISOString();
+        }
 
-  // Simpan menggunakan fungsi sedia ada
-  const berjaya =
-    simpanRekodJadualAmbulansSJAM(data);
+        const senarai = senaraiRes.data || [];
 
-  if(!berjaya){
-    return;
-  }
+        // CARI REKOD SEDIA ADA BERDASARKAN TARIKH
+        const rekodLama = senarai.find(x=>
+          x.tarikh === data.tarikh
+        );
 
-  alert(
-    "✅ JADUAL BERJAYA DISIMPAN!\n\n" +
-    "Hari: " + data.hari + "\n" +
-    "Tarikh: " + data.tarikh + "\n" +
-    "Jumlah Kes: " + data.kes.length +
-    "\n\n" +
-    "Simpanan: localStorage"
-  );
+        let idJadual = "";
+
+        // MOD EDIT: GUNAKAN ID ASAL
+        if(idJadualSedangEdit){
+
+    idJadual = idJadualSedangEdit;
 
 }
+        // JADUAL BARU DENGAN TARIKH YANG SUDAH WUJUD
+        else if(rekodLama){
+
+            const setuju = confirm(
+              "Jadual untuk " +
+              data.tarikh +
+              " sudah wujud dalam Google Sheets.\n\n" +
+              "Adakah anda mahu menggantikan jadual lama?"
+            );
+
+            if(!setuju){
+                return;
+            }
+
+            idJadual = rekodLama.idJadual;
+
+        }
+
+        let action = "simpanJadualBaharuSJAM";
+
+        let payload = {
+
+            action:action,
+            tokenAdmin:token,
+            data:data
+
+        };
+
+        // JIKA EDIT, KEMASKINI ID YANG SAMA
+        if(idJadual){
+
+            payload.action = "editRekodJadualSJAM";
+            payload.idJadual = idJadual;
+
+        }
+
+        // HANTAR KE GOOGLE APPS SCRIPT
+        const response = await fetch(SCRIPT_URL,{
+
+            method:"POST",
+
+            body:JSON.stringify(payload)
+
+        });
+
+        const res = await response.json();
+
+        if(!res.success){
+
+            throw new Error(
+              res.message ||
+              "Gagal menyimpan jadual."
+            );
+
+        }
+
+        // SIMPAN ID JADUAL UNTUK MOD EDIT
+        data.idJadual = res.idJadual || idJadual;
+
+        window.rekodEditJadualSJAM = null;
+window.idJadualSedangEditSJAM = "";
+
+        alert(
+          "JADUAL BERJAYA DISIMPAN!\n\n" +
+          "Hari: " + data.hari + "\n" +
+          "Tarikh: " + data.tarikh + "\n" +
+          "Jumlah Kes: " + data.kes.length +
+          "\n\n" +
+          "Simpanan: GOOGLE SHEETS"
+        );
+
+    }catch(error){
+
+        console.error(
+          "Ralat simpan jadual SJAM:",
+          error
+        );
+
+        alert(
+          "JADUAL GAGAL DISIMPAN.\n\n" +
+          error.message +
+          "\n\nSila cuba semula."
+        );
+
+    }
+
+}
+
+// ==========================================
+// TAMAT SAVE JADUAL AMBULANS SERVICE SJAM
+// ==========================================
 
 
 // ==========================================
@@ -8715,8 +8808,7 @@ function paparNamaKrewJadualSJAM(senarai){
 // LIHAT SEMUA REKOD
 // ==========================================
 
-function lihatRekodJadualAmbulansSJAM(){
-
+async function lihatRekodJadualAmbulansSJAM(){
   const kawasan = document.getElementById("adminArea");
 
   if(!kawasan){
@@ -8724,12 +8816,67 @@ function lihatRekodJadualAmbulansSJAM(){
     return;
   }
 
-  const senarai = ambilSemuaJadualAmbulansSJAM();
+  
+let senarai = [];
 
-  if(senarai === null){
-    alert("❌ Rekod localStorage tidak dapat dibaca.");
+const token = localStorage.getItem(
+  "tokenAdminSJAM"
+);
+
+if(!token){
+
+    alert("Sila login semula sebagai Admin.");
     return;
-  }
+
+}
+
+try{
+
+    const response = await fetch(SCRIPT_URL,{
+
+        method:"POST",
+
+        body:JSON.stringify({
+
+            action:"lihatRekodJadualSJAM",
+            tokenAdmin:token
+
+        })
+
+    });
+
+    const res = await response.json();
+
+    if(!res.success){
+
+        throw new Error(
+          res.message || "Gagal membaca Google Sheets."
+        );
+
+    }
+
+    senarai = Array.isArray(res.data)
+      ? res.data
+      : [];
+
+    // SIMPAN DATA DALAM MEMORI UNTUK PAPARAN
+    window.senaraiJadualAmbulansDariGS_SJAM = senarai;
+
+}catch(error){
+
+    console.error(
+      "Ralat membaca jadual Google Sheets:",
+      error
+    );
+
+    alert(
+      "GAGAL MEMBACA REKOD JADUAL.\n\n" +
+      error.message
+    );
+
+    return;
+
+}
 
   senarai.sort((a,b)=>
     String(b.tarikh || "").localeCompare(
@@ -9099,6 +9246,9 @@ function editJadualAmbulansSJAM(tarikh){
   // Simpan sementara rekod yang hendak diedit
   window.rekodEditJadualSJAM = jadual;
 
+// SIMPAN ID ASAL UNTUK PROSES EDIT GOOGLE SHEETS
+window.idJadualSedangEditSJAM = jadual.idJadual || "";
+
   // Buka borang sedia ada
   bukaJadualAdmin();
 
@@ -9297,88 +9447,134 @@ function kongsiJadualWhatsAppSJAM(tarikh){
 
 // ==========================================
 // PADAM REKOD JADUAL AMBULANS SERVICE
-// LOCALSTORAGE SAHAJA
+// GOOGLE SHEETS DATABASE
 // ==========================================
 
-function padamJadualAmbulansSJAM(tarikh){
+async function padamJadualAmbulansSJAM(tarikh){
 
-  // Semak tarikh yang diterima
-  if(!tarikh){
-    alert("❌ Tarikh jadual tidak sah.");
-    return;
-  }
+    if(!tarikh){
 
-  // Ambil rekod daripada localStorage
-  const senarai = ambilSemuaJadualAmbulansSJAM();
+        alert("Tarikh jadual tidak sah.");
+        return;
 
-  if(senarai === null){
-    alert("❌ Gagal membaca rekod jadual.");
-    return;
-  }
+    }
 
-  // Pastikan jadual wujud
-  const jadual = senarai.find(
-    item => item.tarikh === tarikh
-  );
+    // AMBIL REKOD DARIPADA GOOGLE SHEETS CACHE
+    const jadual = cariJadualAmbulansSJAM(tarikh);
 
-  if(!jadual){
-    alert("❌ Jadual tidak dijumpai.");
-    return;
-  }
+    if(!jadual || !jadual.idJadual){
 
-  // Minta pengesahan admin
-  const setuju = confirm(
-    "⚠️ PADAM JADUAL AMBULANS?\n\n" +
-    "Hari: " + (jadual.hari || "-") + "\n" +
-    "Tarikh: " +
-    formatTarikhJadualSJAM(tarikh) + "\n\n" +
-    "Semua kes dan jadual syif bagi " +
-    "tarikh ini akan dipadam.\n\n" +
-    "Tindakan ini tidak boleh dibatalkan.\n\n" +
-    "Teruskan?"
-  );
+        alert("Jadual tidak dijumpai.");
+        return;
 
-  if(!setuju){
-    return;
-  }
+    }
 
-  // Buang rekod bagi tarikh dipilih sahaja
-  const senaraiBaharu = senarai.filter(
-    item => item.tarikh !== tarikh
-  );
-
-  try{
-
-    // Simpan semula rekod yang tinggal
-    localStorage.setItem(
-      KUNCI_JADUAL_AMBULANS_SJAM,
-      JSON.stringify(senaraiBaharu)
+    // AMBIL TOKEN ADMIN
+    const token = localStorage.getItem(
+      "tokenAdminSJAM"
     );
 
-    alert(
-      "✅ JADUAL BERJAYA DIPADAM!\n\n" +
-      "Tarikh: " +
-      formatTarikhJadualSJAM(tarikh)
+    if(!token){
+
+        alert("Sila login semula sebagai Admin.");
+        return;
+
+    }
+
+    // PENGESAHAN PADAM
+    const setuju = confirm(
+
+        "PADAM JADUAL AMBULANS?\n\n" +
+        "Hari: " + (jadual.hari || "-") + "\n" +
+        "Tarikh: " +
+        formatTarikhJadualSJAM(tarikh) + "\n\n" +
+        "Semua kes dalam jadual ini akan dipadam " +
+        "daripada Google Sheets.\n\n" +
+        "Tindakan ini tidak boleh dibatalkan.\n\n" +
+        "Teruskan?"
+
     );
 
-    // Segarkan paparan rekod
-    lihatRekodJadualAmbulansSJAM();
+    if(!setuju){
+        return;
+    }
 
-  }catch(error){
+    try{
 
-    console.error(
-      "Ralat padam jadual SJAM:",
-      error
-    );
+        // HANTAR ARAHAN PADAM KE GOOGLE APPS SCRIPT
+        const response = await fetch(SCRIPT_URL,{
 
-    alert(
-      "❌ Jadual gagal dipadam.\n" +
-      "Tiada perubahan berjaya disimpan."
-    );
+            method:"POST",
 
-  }
+            body:JSON.stringify({
+
+                action:"padamRekodJadualSJAM",
+
+                tokenAdmin:token,
+
+                idJadual:jadual.idJadual
+
+            })
+
+        });
+
+        const res = await response.json();
+
+        if(!res.success){
+
+            throw new Error(
+              res.message ||
+              "Gagal memadam jadual."
+            );
+
+        }
+
+        // KEMASKINI CACHE SELEPAS PADAM BERJAYA
+        if(
+          Array.isArray(
+            window.senaraiJadualAmbulansDariGS_SJAM
+          )
+        ){
+
+            window.senaraiJadualAmbulansDariGS_SJAM =
+              window.senaraiJadualAmbulansDariGS_SJAM
+                .filter(x =>
+                  x.idJadual !== jadual.idJadual
+                );
+
+        }
+
+        alert(
+          "JADUAL BERJAYA DIPADAM!\n\n" +
+          "Hari: " + jadual.hari + "\n" +
+          "Tarikh: " +
+          formatTarikhJadualSJAM(tarikh) +
+          "\n\n" +
+          "Rekod telah dipadam daripada Google Sheets."
+        );
+
+        // MUAT SEMULA SENARAI REKOD
+        await lihatRekodJadualAmbulansSJAM();
+
+    }catch(error){
+
+        console.error(
+          "Ralat padam jadual SJAM:",
+          error
+        );
+
+        alert(
+          "JADUAL GAGAL DIPADAM.\n\n" +
+          error.message
+        );
+
+    }
 
 }
+
+// ==========================================
+// TAMAT PADAM JADUAL AMBULANS SERVICE
+// ==========================================
 
 
 // ==========================================
