@@ -124,6 +124,7 @@ background:#555;
 display:none;
 }
 
+
 /* ==========================================
    PAPARAN HALAMAN ADMIN PENUH
    NAVIGASI SUBHALAMAN SJAM
@@ -131,29 +132,29 @@ display:none;
 
 #adminArea:not(:empty){
 
-position:fixed;
+    position:fixed;
 
-inset:0;
+    inset:0;
 
-z-index:99999;
+    z-index:99999;
 
-width:auto;
+    width:auto;
 
-height:100vh;
+    height:100vh;
     height:100dvh;
 
-overflow-y:auto;
+    overflow-y:auto;
     overflow-x:hidden;
 
-background:#eef5ff;
+    background:#eef5ff;
 
-padding:16px;
+    padding:16px;
 
-box-sizing:border-box;
+    box-sizing:border-box;
 
-overscroll-behavior:contain;
+    overscroll-behavior:contain;
 
--webkit-overflow-scrolling:touch;
+    -webkit-overflow-scrolling:touch;
 
 }
 
@@ -161,13 +162,13 @@ overscroll-behavior:contain;
 
 #adminArea:not(:empty) > .card{
 
-width:100%;
+    width:100%;
 
-max-width:1100px;
+    max-width:1100px;
 
-margin:0 auto 20px;
+    margin:0 auto 20px;
 
-box-sizing:border-box;
+    box-sizing:border-box;
 
 }
 
@@ -175,13 +176,14 @@ box-sizing:border-box;
 
 #adminArea:not(:empty) > .banner{
 
-max-width:1100px;
+    max-width:1100px;
 
-margin:0 auto 15px;
+    margin:0 auto 15px;
 
 }
 
 /* TAMAT PAPARAN HALAMAN PENUH */
+
 
 .menu{
 display:grid;
@@ -10411,26 +10413,31 @@ function bukaKewanganSJAM(){
       >
 
       <label>📍 Dari mana</label>
+<input
+ id="kwDari"
+ type="text"
+ placeholder="Lokasi permulaan"
+ style="text-transform:uppercase;"
+ oninput="this.value=this.value.toUpperCase();"
+>
 
-      <input
-        id="kwDari"
-        placeholder="Lokasi permulaan"
-      >
+<label>📍 Ke mana</label>
+<input
+ id="kwKe"
+ type="text"
+ placeholder="Lokasi destinasi"
+ style="text-transform:uppercase;"
+ oninput="this.value=this.value.toUpperCase();"
+>
 
-      <label>📍 Ke mana</label>
-
-      <input
-        id="kwKe"
-        placeholder="Lokasi destinasi"
-      >
-
-      <label>🎯 Tujuan</label>
-
-      <input
-        id="kwTujuan"
-        placeholder="Nyatakan tujuan perjalanan"
-      >
-
+<label>🎯 Tujuan</label>
+<input
+ id="kwTujuan"
+ type="text"
+ placeholder="Nyatakan tujuan perjalanan"
+ style="text-transform:uppercase;"
+ oninput="this.value=this.value.toUpperCase();"
+>
       <label>💳 Kaedah Pembayaran</label>
 
       <select id="kwKaedah">
@@ -14386,4 +14393,5 @@ async function padamSejarahKrew(button){
 
 </body>
 </html>
+
 
