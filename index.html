@@ -9055,6 +9055,121 @@ function tapisRekodJadualSJAM(){
 
 
 // ==========================================
+// FORMAT MASA KES AMBULANS SJAM
+// SOKONG FORMAT HH:mm DAN ISO DATE
+// ==========================================
+
+function formatMasaKesSJAM(masa){
+
+    if(masa === null || masa === undefined || masa === ""){
+        return "-";
+    }
+
+    const nilai = String(masa).trim();
+
+    // Jika masa sudah dalam format HH:mm
+    const formatAsal = nilai.match(/^(\d{1,2}):(\d{2})$/);
+
+    if(formatAsal){
+
+        const jam = Number(formatAsal[1]);
+        const minit = Number(formatAsal[2]);
+
+        if(jam > 23 || minit > 59){
+            return "-";
+        }
+
+        return tukarMasa12JamSJAM(jam,minit);
+    }
+
+    // Jika Google Sheets menghantar ISO Date
+    if(/^\d{4}-\d{2}-\d{2}T/.test(nilai)){
+
+        const tarikh = new Date(nilai);
+
+        if(Number.isNaN(tarikh.getTime())){
+            return nilai;
+        }
+
+        const bahagian = new Intl.DateTimeFormat("en-GB",{
+            timeZone:"Asia/Kuala_Lumpur",
+            hour:"2-digit",
+            minute:"2-digit",
+            hourCycle:"h23"
+        }).formatToParts(tarikh);
+
+        const jam = Number(
+            bahagian.find(x=>x.type==="hour").value
+        );
+
+        const minit = Number(
+            bahagian.find(x=>x.type==="minute").value
+        );
+
+        return tukarMasa12JamSJAM(jam,minit);
+    }
+
+    return nilai;
+}
+
+
+// TUKAR FORMAT 24 JAM KEPADA 12 JAM
+
+function tukarMasa12JamSJAM(jam,minit){
+
+    const waktu = jam >= 12 ? "PM" : "AM";
+
+    const jam12 = jam % 12 || 12;
+
+    return jam12 + ":" +
+        String(minit).padStart(2,"0") +
+        " " + waktu;
+
+}
+
+
+function masa24JamKesSJAM(masa){
+
+    if(!masa){
+        return "";
+    }
+
+    const nilai = String(masa).trim();
+
+    // Format asal HH:mm
+    if(/^\d{1,2}:\d{2}$/.test(nilai)){
+        const [jam,minit] = nilai.split(":");
+        return String(jam).padStart(2,"0") + ":" + minit;
+    }
+
+    // Format ISO Date
+    if(/^\d{4}-\d{2}-\d{2}T/.test(nilai)){
+
+        const tarikh = new Date(nilai);
+
+        if(Number.isNaN(tarikh.getTime())){
+            return "";
+        }
+
+        return new Intl.DateTimeFormat("en-GB",{
+            timeZone:"Asia/Kuala_Lumpur",
+            hour:"2-digit",
+            minute:"2-digit",
+            hourCycle:"h23"
+        }).format(tarikh);
+    }
+
+    return "";
+}
+
+
+// ==========================================
+// TAMAT FORMAT MASA KES AMBULANS SJAM
+// ==========================================
+
+
+
+// ==========================================
 // LIHAT BUTIRAN SATU JADUAL
 // ==========================================
 
@@ -9151,8 +9266,9 @@ function lihatButiranJadualSJAM(tarikh){
 
         <h3>🚑 KES ${i+1}</h3>
 
-        <b>⏰ Masa:</b>
-        ${selamat(x.masa || "-")}
+        
+<b>⏰ Masa:</b>
+${selamat(formatMasaKesSJAM(x.masa))}
 
         <br><br>
 
@@ -9330,8 +9446,13 @@ function isiSemulaJadualEditSJAM(jadual){
 
     const n = jumlahKesBaharuSJAM;
 
-    isi("masaKesSJAM"+n,x.masa);
-    isi("pesakitKesSJAM"+n,x.pesakit);
+    isi(
+    "masaKesSJAM"+n,
+    formatMasaKesSJAM(x.masa) === "-"
+        ? ""
+        : masa24JamKesSJAM(x.masa)
+);   
+ isi("pesakitKesSJAM"+n,x.pesakit);
     isi("dariKesSJAM"+n,x.dari);
     isi("keKesSJAM"+n,x.ke);
     isi("tujuanKesSJAM"+n,x.tujuan);
@@ -9410,7 +9531,7 @@ function kongsiJadualWhatsAppSJAM(tarikh){
 
       "\n🚑 *KES " + (i+1) + "*\n\n" +
 
-      "⏰ *Masa:* " + (x.masa || "-") + "\n" +
+      "⏰ *Masa:* " + formatMasaKesSJAM(x.masa) + "\n" +
 
       "👥 *Krew:* " + namaKrew(x.krew) + "\n" +
 
@@ -14393,5 +14514,6 @@ async function padamSejarahKrew(button){
 
 </body>
 </html>
+
 
 
