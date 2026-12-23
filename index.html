@@ -10687,18 +10687,54 @@ function bukaKewanganSJAM(){
 
     <!-- SENARAI REKOD -->
 
-    <h3 style="margin-top:28px;">
-      📚 SEJARAH TRANSAKSI
-    </h3>
+📚
+<h3 style="margin-top:28px;">
+    SEJARAH TRANSAKSI
+</h3>
 
-    <div id="senaraiKewanganSJAM">
+<!-- CARI SEJARAH TRANSAKSI -->
 
-      <div class="settingBox">
-        ⏳ Memuatkan rekod kewangan...
-      </div>
+<div style="
+ background:#e8f0fe;
+ padding:12px;
+ border-radius:12px;
+ margin-top:12px;
+ margin-bottom:12px;
+">
 
-    </div>
+ <input
+  id="carianSejarahKewanganSJAM"
+  type="search"
+  placeholder="🔎 Cari Tarikh atau No. Resit..."
+  oninput="tapisSejarahKewanganSJAM()"
+  style="
+   width:100%;
+   padding:14px;
+   border:2px solid #1565c0;
+   border-radius:10px;
+   font-size:15px;
+   box-sizing:border-box;
+   background:white;
+  "
+ >
 
+ <small style="
+  display:block;
+  color:#555;
+  margin-top:7px;
+ ">
+  Contoh: 22/12/2026 atau 4512
+ </small>
+
+</div>
+
+<div id="senaraiKewanganSJAM">
+
+ <div class="settingBox">
+  Memuatkan rekod kewangan...
+ </div>
+
+</div>
 
     <button
       type="button"
@@ -11192,7 +11228,109 @@ paparAnalisisKewanganSJAM(res);
 
 }
 
+// ======================================================
+// CARI SEJARAH TRANSAKSI KEWANGAN SJAM
+// CARI MENGIKUT TARIKH ATAU NO RESIT
+// ======================================================
 
+function tapisSejarahKewanganSJAM(){
+
+    const input = document.getElementById(
+      "carianSejarahKewanganSJAM"
+    );
+
+    const kawasan = document.getElementById(
+      "senaraiKewanganSJAM"
+    );
+
+    if(!input || !kawasan){
+      return;
+    }
+
+    const carian = input.value
+      .trim()
+      .toLowerCase();
+
+    const data = Array.isArray(dataKewanganSemasaSJAM)
+      ? dataKewanganSemasaSJAM
+      : [];
+
+    // KOSONGKAN CARIAN = PAPAR SEMUA REKOD
+
+    if(!carian){
+
+      paparSenaraiKewanganSJAM(data);
+      return;
+
+    }
+
+    // TAPIS TARIKH DAN NO RESIT
+
+    const carianPadat = carian.replace(/\s+/g,"");
+
+    const hasil = data.filter(x=>{
+
+      const tarikhAsal = String(
+        x.tarikh || ""
+      ).trim();
+
+      const tarikhPaparan =
+        /^\d{4}-\d{2}-\d{2}$/.test(tarikhAsal)
+        ? tarikhAsal.slice(8,10) + "/" +
+          tarikhAsal.slice(5,7) + "/" +
+          tarikhAsal.slice(0,4)
+        : tarikhAsal;
+
+      const noResit = String(
+        x.noResit || ""
+      ).trim();
+
+      const padananTarikh =
+        tarikhPaparan.toLowerCase().includes(carian) ||
+        tarikhAsal.toLowerCase().includes(carian);
+
+      const padananResit =
+        noResit.toLowerCase().includes(carian) ||
+        noResit.toLowerCase()
+          .replace(/\s+/g,"")
+          .includes(carianPadat);
+
+      return padananTarikh || padananResit;
+
+    });
+
+    // TIADA REKOD DIJUMPAI
+
+    if(hasil.length === 0){
+
+      kawasan.innerHTML = `
+        <div class="settingBox"
+         style="text-align:center;color:#c62828;">
+
+          ❌ Tiada transaksi dijumpai.
+
+          <br><br>
+
+          Sila semak semula tarikh
+          atau nombor resit.
+
+        </div>
+      `;
+
+      return;
+
+    }
+
+    // PAPAR REKOD YANG SEPADAN
+
+    paparSenaraiKewanganSJAM(hasil);
+
+}
+
+
+// ======================================================
+// TAMAT FUNGSI CARI SEJARAH TRANSAKSI
+// ======================================================
 
 // ======================================================
 // PAPAR SEJARAH TRANSAKSI KEWANGAN SJAM
@@ -14514,6 +14652,7 @@ async function padamSejarahKrew(button){
 
 </body>
 </html>
+
 
 
 
