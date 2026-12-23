@@ -11337,149 +11337,321 @@ function tapisSejarahKewanganSJAM(){
 // VIEW - EDIT - PADAM
 // ======================================================
 
+
 function paparSenaraiKewanganSJAM(data){
 
-  const kawasan = document.getElementById(
-    "senaraiKewanganSJAM"
-  );
+    const kawasan = document.getElementById(
+      "senaraiKewanganSJAM"
+    );
 
-  if(!kawasan){
-    return;
-  }
-
-  kawasan.innerHTML = "";
-
-  if(!Array.isArray(data) || data.length === 0){
-
-    kawasan.innerHTML = `
-      <div class="settingBox">
-        Tiada transaksi kewangan bagi bulan dan tahun ini.
-      </div>
-    `;
-
-    return;
-
-  }
-
-  data.forEach(x=>{
-
-    const kotak = document.createElement("div");
-
-    kotak.className = "sejarahItem";
-    kotak.style.textAlign = "left";
-    kotak.style.marginBottom = "15px";
-
-    // TAJUK REKOD
-    const tajuk = document.createElement("h3");
-
-    tajuk.style.color = "#1565c0";
-    tajuk.textContent = "💰 REKOD KEWANGAN";
-
-    kotak.appendChild(tajuk);
-
-    // MAKLUMAT TRANSAKSI
-    const teks = document.createElement("div");
-
-    teks.style.whiteSpace = "pre-line";
-    teks.style.overflowWrap = "anywhere";
-    teks.style.lineHeight = "1.7";
-
-    const tarikh = x.tarikh
-      ? x.tarikh.slice(8,10)+"/"+
-        x.tarikh.slice(5,7)+"/"+
-        x.tarikh.slice(0,4)
-      : "-";
-
-    teks.textContent =
-
-      "📅 Tarikh: " + tarikh + "\n" +
-
-      "💰 Pendapatan: " +
-      formatRMKewanganSJAM(x.pendapatan) + "\n" +
-
-      "⛽ Minyak: " +
-      formatRMKewanganSJAM(x.minyak) + "\n" +
-
-      "🍽️ Makan/Minum: " +
-      formatRMKewanganSJAM(x.makanMinum) + "\n" +
-
-      "📦 Lain-lain: " +
-      formatRMKewanganSJAM(x.lainLain) + "\n" +
-
-      "🏨 Penginapan: " +
-      formatRMKewanganSJAM(x.penginapan) + "\n" +
-
-      "📉 Jumlah Perbelanjaan: " +
-      formatRMKewanganSJAM(x.jumlahPerbelanjaan) + "\n" +
-
-      "💵 Baki Transaksi: " +
-      formatRMKewanganSJAM(x.bakiTransaksi) + "\n" +
-
-      "🧾 No Resit: " + (x.noResit || "-") + "\n" +
-
-      "📍 Dari: " + (x.dari || "-") + "\n" +
-
-      "📍 Ke: " + (x.ke || "-") + "\n" +
-
-      "🎯 Tujuan: " + (x.tujuan || "-") + "\n" +
-
-      "💳 Pembayaran: " + (x.kaedahPembayaran || "-");
-
-    kotak.appendChild(teks);
-
-    // RUANG BUTANG
-    const butangBox = document.createElement("div");
-
-    butangBox.style.display = "grid";
-    butangBox.style.gridTemplateColumns = "1fr 1fr 1fr";
-    butangBox.style.gap = "7px";
-    butangBox.style.marginTop = "15px";
-
-    // FUNGSI CIPTA BUTANG
-    function ciptaButang(teks,warna,aksi){
-
-      const butang = document.createElement("button");
-
-      butang.type = "button";
-      butang.textContent = teks;
-      butang.style.background = warna;
-      butang.style.padding = "11px 3px";
-      butang.style.marginTop = "0";
-      butang.style.fontSize = "13px";
-      butang.style.fontWeight = "bold";
-
-      butang.addEventListener("click",aksi);
-
-      butangBox.appendChild(butang);
-
+    if(!kawasan){
+      return;
     }
 
-    // VIEW
-    ciptaButang(
-      "👁️ VIEW",
-      "#1565c0",
-      ()=>viewKewanganHTMLSJAM(x.idKewangan)
+    kawasan.innerHTML = "";
+
+    if(!Array.isArray(data) || data.length === 0){
+
+        kawasan.innerHTML = `
+          <div class="settingBox">
+            Tiada transaksi kewangan bagi bulan dan tahun ini.
+          </div>
+        `;
+
+        return;
+    }
+
+    // SUSUN REKOD TERKINI DI ATAS
+
+    const rekod = [...data].sort((a,b)=>
+      String(b.tarikh || "").localeCompare(
+        String(a.tarikh || "")
+      )
     );
 
-    // EDIT
-    ciptaButang(
-      "✏️ EDIT",
-      "#ef6c00",
-      ()=>editKewanganHTMLSJAM(x.idKewangan)
-    );
+    // NAMA BULAN
 
-    // PADAM
-    ciptaButang(
-      "🗑️ PADAM",
-      "#c62828",
-      ()=>padamKewanganHTMLSJAM(x.idKewangan)
-    );
+    const namaBulan = [
+      "Januari","Februari","Mac","April",
+      "Mei","Jun","Julai","Ogos",
+      "September","Oktober","November","Disember"
+    ];
 
-    kotak.appendChild(butangBox);
+    // KUMPUL REKOD MENGIKUT BULAN
 
-    kawasan.appendChild(kotak);
+    const kumpulanBulan = {};
 
-  });
+    rekod.forEach(x=>{
+
+        const tarikhAsal = String(x.tarikh || "");
+
+        let kunci = "lain";
+        let labelBulan = "Tarikh Tidak Diketahui";
+
+        if(/^\d{4}-\d{2}-\d{2}$/.test(tarikhAsal)){
+
+            const tahun = tarikhAsal.slice(0,4);
+            const bulan = Number(tarikhAsal.slice(5,7));
+
+            kunci = tahun + "-" + String(bulan).padStart(2,"0");
+
+            labelBulan =
+              namaBulan[bulan-1] + " " + tahun;
+
+        }
+
+        if(!kumpulanBulan[kunci]){
+            kumpulanBulan[kunci] = {
+                label:labelBulan,
+                rekod:[]
+            };
+        }
+
+        kumpulanBulan[kunci].rekod.push(x);
+
+    });
+
+    // PAPAR SETIAP KUMPULAN BULAN
+
+    Object.keys(kumpulanBulan)
+    .sort((a,b)=>b.localeCompare(a))
+    .forEach((kunci,index)=>{
+
+        const kumpulan = kumpulanBulan[kunci];
+
+        // KIRA JUMLAH BULAN
+
+        const jumlahPendapatan = kumpulan.rekod.reduce(
+          (jumlah,x)=>jumlah+(Number(x.pendapatan)||0),0
+        );
+
+        const jumlahBelanja = kumpulan.rekod.reduce(
+          (jumlah,x)=>jumlah+(Number(x.jumlahPerbelanjaan)||0),0
+        );
+
+        // KOTAK BULAN BOLEH BUKA / TUTUP
+
+        const bahagianBulan = document.createElement("details");
+
+        bahagianBulan.open = true;
+
+        bahagianBulan.style.background = "#e8f5e9";
+        bahagianBulan.style.border = "1px solid #a5d6a7";
+        bahagianBulan.style.borderRadius = "15px";
+        bahagianBulan.style.marginTop = "15px";
+        bahagianBulan.style.overflow = "hidden";
+
+        const kepalaBulan = document.createElement("summary");
+
+        kepalaBulan.style.padding = "16px";
+        kepalaBulan.style.cursor = "pointer";
+        kepalaBulan.style.fontWeight = "bold";
+        kepalaBulan.style.color = "#1b5e20";
+        kepalaBulan.style.fontSize = "16px";
+        kepalaBulan.style.lineHeight = "1.6";
+
+        kepalaBulan.innerHTML = `
+          📅 ${selamatAtributTuntutan(kumpulan.label)}
+          <br>
+          <small style="font-weight:normal;color:#555;">
+            ${kumpulan.rekod.length} transaksi
+          </small>
+          <br>
+          <small style="color:#2e7d32;">
+            Pendapatan: ${formatRMKewanganSJAM(jumlahPendapatan)}
+          </small>
+          <br>
+          <small style="color:#c62828;">
+            Perbelanjaan: ${formatRMKewanganSJAM(jumlahBelanja)}
+          </small>
+        `;
+
+        bahagianBulan.appendChild(kepalaBulan);
+
+        // RUANG SENARAI TRANSAKSI
+
+        const ruangRekod = document.createElement("div");
+
+        ruangRekod.style.padding = "10px";
+
+        kumpulan.rekod.forEach(x=>{
+
+            const tarikh = /^\d{4}-\d{2}-\d{2}$/.test(String(x.tarikh || ""))
+              ? x.tarikh.slice(8,10)+"/"+
+                x.tarikh.slice(5,7)+"/"+
+                x.tarikh.slice(0,4)
+              : "-";
+
+            // KAD TRANSAKSI BOLEH BUKA / TUTUP
+
+            const transaksi = document.createElement("details");
+
+            transaksi.style.background = "white";
+            transaksi.style.border = "1px solid #d7e0ea";
+            transaksi.style.borderRadius = "12px";
+            transaksi.style.marginTop = "9px";
+            transaksi.style.overflow = "hidden";
+            transaksi.style.boxShadow = "0 2px 5px rgba(0,0,0,0.05)";
+
+            // TAJUK RINGKAS TRANSAKSI
+
+            const ringkasan = document.createElement("summary");
+
+            ringkasan.style.padding = "14px";
+            ringkasan.style.cursor = "pointer";
+            ringkasan.style.listStylePosition = "inside";
+
+            ringkasan.innerHTML = `
+              <div style="
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                gap:8px;
+              ">
+
+                <div style="min-width:0;">
+
+                  <b style="color:#1565c0;font-size:15px;">
+                    ${tarikh}
+                  </b>
+
+                  <div style="
+                    color:#666;
+                    font-size:12px;
+                    margin-top:5px;
+                    overflow-wrap:anywhere;
+                  ">
+                    🧾 Resit: ${selamatAtributTuntutan(x.noResit || "-")}
+                  </div>
+
+                </div>
+
+                <div style="text-align:right;flex-shrink:0;">
+
+                  <b style="
+                    color:#2e7d32;
+                    font-size:14px;
+                  ">
+                    ${formatRMKewanganSJAM(x.pendapatan)}
+                  </b>
+
+                  <div style="font-size:11px;color:#777;margin-top:4px;">
+                    Tekan untuk butiran
+                  </div>
+
+                </div>
+
+              </div>
+            `;
+
+            transaksi.appendChild(ringkasan);
+
+            // BUTIRAN PENUH TRANSAKSI
+
+            const butiran = document.createElement("div");
+
+            butiran.style.padding = "14px";
+            butiran.style.background = "#f5f9ff";
+            butiran.style.borderTop = "1px solid #ddd";
+            butiran.style.fontSize = "14px";
+            butiran.style.lineHeight = "1.9";
+            butiran.style.whiteSpace = "pre-line";
+            butiran.style.overflowWrap = "anywhere";
+
+            butiran.textContent =
+
+              "📅 Tarikh: " + tarikh + "\n" +
+
+              "💰 Pendapatan: " +
+              formatRMKewanganSJAM(x.pendapatan) + "\n" +
+
+              "⛽ Minyak: " +
+              formatRMKewanganSJAM(x.minyak) + "\n" +
+
+              "🍽️ Makan/Minum: " +
+              formatRMKewanganSJAM(x.makanMinum) + "\n" +
+
+              "📦 Lain-lain: " +
+              formatRMKewanganSJAM(x.lainLain) + "\n" +
+
+              "🏨 Penginapan: " +
+              formatRMKewanganSJAM(x.penginapan) + "\n" +
+
+              "📉 Jumlah Perbelanjaan: " +
+              formatRMKewanganSJAM(x.jumlahPerbelanjaan) + "\n" +
+
+              "💵 Baki Transaksi: " +
+              formatRMKewanganSJAM(x.bakiTransaksi) + "\n" +
+
+              "🧾 No Resit: " + (x.noResit || "-") + "\n" +
+
+              "📍 Dari: " + (x.dari || "-") + "\n" +
+
+              "📍 Ke: " + (x.ke || "-") + "\n" +
+
+              "🎯 Tujuan: " + (x.tujuan || "-") + "\n" +
+
+              "💳 Pembayaran: " + (x.kaedahPembayaran || "-");
+
+            transaksi.appendChild(butiran);
+
+            // BUTANG VIEW / EDIT / PADAM
+
+            const butangBox = document.createElement("div");
+
+            butangBox.style.display = "grid";
+            butangBox.style.gridTemplateColumns = "1fr 1fr 1fr";
+            butangBox.style.gap = "7px";
+            butangBox.style.padding = "0 12px 12px";
+            butangBox.style.background = "#f5f9ff";
+
+            function ciptaButang(teks,warna,aksi){
+
+                const butang = document.createElement("button");
+
+                butang.type = "button";
+                butang.textContent = teks;
+                butang.style.background = warna;
+                butang.style.padding = "11px 3px";
+                butang.style.marginTop = "0";
+                butang.style.fontSize = "12px";
+                butang.style.fontWeight = "bold";
+
+                butang.addEventListener("click",aksi);
+
+                butangBox.appendChild(butang);
+
+            }
+
+            ciptaButang(
+              "👁️ VIEW",
+              "#1565c0",
+              ()=>viewKewanganHTMLSJAM(x.idKewangan)
+            );
+
+            ciptaButang(
+              "✏️ EDIT",
+              "#ef6c00",
+              ()=>editKewanganHTMLSJAM(x.idKewangan)
+            );
+
+            ciptaButang(
+              "🗑️ PADAM",
+              "#c62828",
+              ()=>padamKewanganHTMLSJAM(x.idKewangan)
+            );
+
+            transaksi.appendChild(butangBox);
+
+            ruangRekod.appendChild(transaksi);
+
+        });
+
+        bahagianBulan.appendChild(ruangRekod);
+
+        kawasan.appendChild(bahagianBulan);
+
+    });
 
 }
 
