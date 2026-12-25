@@ -12504,45 +12504,55 @@ function cetakLaporanKewanganSJAM(){
   }
 
   // JANA BARIS TRANSAKSI
-  let baris = "";
+// SUSUN TARIKH LAMA KE TERKINI
 
-  data.forEach((x,i)=>{
+const dataTersusun = [...data].sort((a,b)=>{
+
+    return String(a.tarikh || "").localeCompare(
+        String(b.tarikh || "")
+    );
+
+});
+
+let baris = "";
+
+dataTersusun.forEach((x,i)=>{
 
     const tarikh = x.tarikh
-      ? x.tarikh.slice(8,10)+"/"+
-        x.tarikh.slice(5,7)+"/"+
-        x.tarikh.slice(0,4)
-      : "-";
+     ? x.tarikh.slice(8,10)+"/"+
+       x.tarikh.slice(5,7)+"/"+
+       x.tarikh.slice(0,4)
+     : "-";
 
     baris += `
 
-      <tr>
+     <tr>
 
-        <td>${i+1}</td>
+          <td>${i+1}</td>
 
-        <td>${esc(tarikh)}</td>
+           <td>${esc(tarikh)}</td>
 
-        <td>${rm(x.pendapatan)}</td>
+           <td>${rm(x.pendapatan)}</td>
 
-        <td>${rm(x.minyak)}</td>
+           <td>${rm(x.minyak)}</td>
 
-        <td>${rm(x.makanMinum)}</td>
+           <td>${rm(x.makanMinum)}</td>
 
-        <td>${rm(x.lainLain)}</td>
+           <td>${rm(x.lainLain)}</td>
 
-        <td>${rm(x.penginapan)}</td>
+           <td>${rm(x.penginapan)}</td>
 
-        <td>${rm(x.jumlahPerbelanjaan)}</td>
+           <td>${rm(x.jumlahPerbelanjaan)}</td>
 
-        <td>${rm(x.bakiTransaksi)}</td>
+           <td>${rm(x.bakiTransaksi)}</td>
 
-        <td>${esc(x.noResit||"-")}</td>
+           <td>${esc(x.noResit||"-")}</td>
 
-      </tr>
+          </tr>
 
-    `;
+     `;
 
-  });
+});
 
   // JANA LAPORAN
   const html = `
@@ -12853,12 +12863,40 @@ tfoot{
 
 <div class="kawalan">
 
-  <button onclick="window.print()">
-    🖨️ CETAK / SIMPAN PDF
-  </button>
+    <button
+        onclick="window.print()">
+
+        🖨️ CETAK / SIMPAN PDF
+
+    </button>
+
+    <button
+        onclick="
+        if(
+            window.opener &&
+            !window.opener.closed &&
+            typeof window.opener.bukaDashboardAdmin === 'function'
+        ){
+
+            window.opener.bukaDashboardAdmin();
+
+            window.opener.focus();
+
+            window.close();
+
+        }else{
+
+            alert(
+                'Sila kembali ke tab sistem E-Tuntutan.'
+            );
+
+        }">
+
+        ⬅️ KEMBALI KE MENU UTAMA
+
+    </button>
 
 </div>
-
 <div class="header">
 
   <h1>
@@ -14824,7 +14862,5 @@ async function padamSejarahKrew(button){
 
 </body>
 </html>
-
-
 
 
