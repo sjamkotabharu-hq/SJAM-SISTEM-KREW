@@ -2119,12 +2119,92 @@ bulanPilihan && senaraiBulan.includes(bulanPilihan)
 ? bulanPilihan
 : (bulanSah || senaraiBulan[0] || "");
 
-// TAPIS REKOD MENGIKUT BULAN
+// ======================================
+// STATISTIK SEJARAH TUNTUTAN KREW SJAM
+// ======================================
 
-data = data.filter(x =>
-String(x.bulan || "").trim() === bulanDipilih
+// SIMPAN SEMUA REKOD SEBELUM TAPIS BULAN
+const semuaRekodSejarah = [...data];
+
+// TAPIS REKOD MENGIKUT BULAN DIPILIH
+data = semuaRekodSejarah.filter(x =>
+    String(x.bulan || "").trim() === bulanDipilih
 );
 
+// SENARAI KATEGORI TUNTUTAN
+const senaraiKategoriSejarah = [
+    {nama:"Hari Biasa", padanan:"hari biasa"},
+    {nama:"Malam Jumaat/Sabtu", padanan:"malam jumaat/sabtu"},
+    {nama:"Cuti Umum", padanan:"cuti umum"},
+    {nama:"Keluar Negeri", padanan:"keluar negeri"}
+];
+
+// FUNGSI KIRA KEKERAPAN
+const kiraKekerapanSejarah = function(senaraiRekod){
+
+    const kiraan = {};
+
+    senaraiKategoriSejarah.forEach(k=>{
+        kiraan[k.nama] = 0;
+    });
+
+    senaraiRekod.forEach(rekod=>{
+
+        const jenis = String(rekod.jenis || "")
+            .trim()
+            .toLowerCase();
+
+        const kategori = senaraiKategoriSejarah.find(k =>
+            jenis.startsWith(k.padanan)
+        );
+
+        if(kategori){
+            kiraan[kategori.nama]++;
+        }
+
+    });
+
+    return kiraan;
+};
+
+// ======================================
+// KIRAAN KESELURUHAN SEJARAH TAHUN 2026
+// ======================================
+
+const tahunStatistikSejarah = String(new Date().getFullYear());
+
+const rekodSejarahTahunan = semuaRekodSejarah.filter(x=>{
+
+    const tahunBulan = String(x.bulan || "")
+        .match(/\b(20\d{2})\b/);
+
+    const tahunTarikh = String(x.tarikh || "")
+        .match(/\b(20\d{2})\b/);
+
+    const tahunRekod = tahunBulan
+        ? tahunBulan[1]
+        : (tahunTarikh ? tahunTarikh[1] : "");
+
+    return tahunRekod === tahunStatistikSejarah;
+
+});
+
+const jumlahKeseluruhanSejarah =
+    rekodSejarahTahunan.length;
+
+const kekerapanKeseluruhanSejarah =
+    kiraKekerapanSejarah(rekodSejarahTahunan);
+
+// KIRAAN BULAN DIPILIH
+const jumlahRekodBulanDipilih =
+    data.length;
+
+const kekerapanBulanDipilih =
+    kiraKekerapanSejarah(data);
+
+// ======================================
+// TAMAT STATISTIK SEJARAH
+// ======================================
 let html=`
 
 <div class="banner">
@@ -2165,19 +2245,112 @@ ${selamatAtributTuntutan(b)}
 
 </div>
 
+<!-- ================================= -->
+<!-- STATISTIK KESELURUHAN SEJARAH -->
+<!-- ================================= -->
+
+<div class="sejarahBox">
+
+    <div class="sejarahHeader">
+    📊 Statistik Keseluruhan Sejarah
+    <br>
+    TAHUN ${tahunStatistikSejarah}
+</div>
+
+    <div class="jumlahKategori"
+         style="font-size:16px;">
+
+        Jumlah Keseluruhan Rekod Tuntutan:
+
+        <b>${jumlahKeseluruhanSejarah} rekod</b>
+
+    </div>
+
+    ${senaraiKategoriSejarah.map(k => `
+
+        <div class="sejarahItem"
+             style="
+             display:flex;
+             justify-content:space-between;
+             align-items:center;
+             gap:10px;
+             ">
+
+            <span>${k.nama}</span>
+
+            <b>
+                ${kekerapanKeseluruhanSejarah[k.nama]} kali
+            </b>
+
+        </div>
+
+    `).join("")}
+
+</div>
+
+
+<!-- ================================= -->
+<!-- STATISTIK BULAN DIPILIH -->
+<!-- ================================= -->
+
+<div class="sejarahBox">
+
+    <div class="sejarahHeader">
+        📅 Statistik Bulan Dipilih
+    </div>
+
+    <div class="jumlahKategori"
+         style="font-size:16px;">
+
+        Bulan:
+
+        <b>
+            ${selamatAtributTuntutan(bulanDipilih || "-")}
+        </b>
+
+        <br><br>
+
+        Jumlah Rekod Bulan Dipilih:
+
+        <b>${jumlahRekodBulanDipilih} rekod</b>
+
+    </div>
+
+    ${senaraiKategoriSejarah.map(k => `
+
+        <div class="sejarahItem"
+             style="
+             display:flex;
+             justify-content:space-between;
+             align-items:center;
+             gap:10px;
+             ">
+
+            <span>${k.nama}</span>
+
+            <b>
+                ${kekerapanBulanDipilih[k.nama]} kali
+            </b>
+
+        </div>
+
+    `).join("")}
+
+</div>
+
+
 ${data.length === 0 ? `
 
 <div class="settingBox">
 
-Tiada rekod tuntutan bagi bulan
-${selamatAtributTuntutan(bulanDipilih || "-")}.
+    Tiada rekod tuntutan bagi bulan
+    ${selamatAtributTuntutan(bulanDipilih || "-")}.
 
 </div>
 
 ` : ""}
 
 `;
-
 let kategori = {};
 
 data.forEach(x=>{
@@ -14862,5 +15035,4 @@ async function padamSejarahKrew(button){
 
 </body>
 </html>
-
 
