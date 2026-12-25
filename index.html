@@ -2213,7 +2213,7 @@ let html=`
 
 </div>
 
-<div class="card">
+<div class="card" style="padding-bottom:150px;">
 
 <h2>
 
@@ -2366,125 +2366,207 @@ kategori[jenis].push(x);
 });
 
 
+// ======================================
+// DROPDOWN KATEGORI DAN REKOD TUNTUTAN
+// ======================================
+
 Object.keys(kategori).forEach(jenis=>{
 
+    const rekodKategori = kategori[jenis];
 
-html+=`
+    html+=`
 
-<div class="sejarahBox">
+    <details class="sejarahBox"
+        style="padding:0;overflow:hidden;">
 
-<div class="sejarahHeader">
+        <summary class="sejarahHeader"
+            style="
+            cursor:pointer;
+            padding:16px;
+            margin:0;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:8px;
+            ">
 
-${jenis}
+            <span>
+                ${selamatAtributTuntutan(jenis)}
+            </span>
 
-</div>
+            <span style="font-size:13px;color:#555;">
+                ${rekodKategori.length} rekod
+            </span>
 
-`;
+        </summary>
 
+        <div style="padding:0 12px 12px;">
 
+    `;
 
-kategori[jenis].forEach(x=>{
+    rekodKategori.forEach(x=>{
 
-  html+=`
+        html+=`
 
-  <div class="sejarahItem">
+        <details class="sejarahItem"
+            style="
+            padding:0;
+            overflow:hidden;
+            ">
 
-    <b>📅 Tarikh:</b>
-    ${selamatAtributTuntutan(formatTarikh(x.tarikh))}
+            <summary style="
+                cursor:pointer;
+                padding:14px;
+                color:#1565c0;
+                font-weight:bold;
+                line-height:1.8;
+            ">
 
-    <br>
+                📅 ${selamatAtributTuntutan(formatTarikh(x.tarikh))}
 
-    <b>🧾 No Resit:</b>
-    ${selamatAtributTuntutan(x.resit || "-")}
+                <br>
 
-    <br>
+                🧾 No Resit:
+                ${selamatAtributTuntutan(x.resit || "-")}
 
-    ${x.jumlah !== "" && x.jumlah !== null ?
-      "💰 RM " + selamatAtributTuntutan(x.jumlah)
-      : ""
-    }
+            </summary>
 
-    ${x.destinasi ? `
-      <br>
-      🗺️ Destinasi:
-      ${selamatAtributTuntutan(x.destinasi)}
-    ` : ""}
+            <div style="
+                padding:12px;
+                border-top:1px solid #ddd;
+                line-height:1.7;
+            ">
 
-    ${x.pemandu ? `
-      <br>
-      🚑 Pemandu:
-      ${selamatAtributTuntutan(x.pemandu)}
-    ` : ""}
+                <b>📅 Tarikh:</b>
+                ${selamatAtributTuntutan(formatTarikh(x.tarikh))}
 
-    ${paparMaklumatResitSJAM(x)}
+                <br>
 
-    <div style="
-      display:grid;
-      grid-template-columns:1fr 1fr 1fr;
-      gap:7px;
-      margin-top:15px;
-    ">
+                <b>🧾 No Resit:</b>
+                ${selamatAtributTuntutan(x.resit || "-")}
 
-      <button
-        type="button"
-        style="background:#1565c0;margin:0;padding:11px 3px;font-size:13px;"
-        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
-        onclick="viewSejarahKrew(this)">
+                <br>
 
-        👁️ VIEW
+                ${
+                    x.jumlah !== "" && x.jumlah !== null
+                    ? "💰 RM " + selamatAtributTuntutan(x.jumlah)
+                    : ""
+                }
 
-      </button>
+                ${x.destinasi ? `
 
-      <button
-        type="button"
-        style="background:#ef6c00;margin:0;padding:11px 3px;font-size:13px;"
-        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
-        onclick="editSejarahKrew(this)">
+                    <br>
+                    🗺️ Destinasi:
+                    ${selamatAtributTuntutan(x.destinasi)}
 
-        ✏️ EDIT
+                ` : ""}
 
-      </button>
+                ${x.pemandu ? `
 
-      <button
-        type="button"
-        class="red"
-        style="margin:0;padding:11px 3px;font-size:13px;"
-        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
-        data-bulan="${selamatAtributTuntutan(x.bulan || bulanDipilih)}"
-        onclick="padamSejarahKrew(this)">
+                    <br>
+                    🚑 Pemandu:
+                    ${selamatAtributTuntutan(x.pemandu)}
 
-        🗑️ PADAM
+                ` : ""}
 
-      </button>
+                ${paparMaklumatResitSJAM(x)}
 
-    </div>
+                <div style="
+                    display:grid;
+                    grid-template-columns:1fr 1fr 1fr;
+                    gap:7px;
+                    margin-top:15px;
+                ">
 
-  </div>
+                    <button
+                        type="button"
+                        style="background:#1565c0;margin:0;padding:11px 3px;font-size:13px;"
+                        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
+                        onclick="viewSejarahKrew(this)">
 
-  `;
+                        👁️ VIEW
+
+                    </button>
+
+                    <button
+                        type="button"
+                        style="background:#ef6c00;margin:0;padding:11px 3px;font-size:13px;"
+                        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
+                        onclick="editSejarahKrew(this)">
+
+                        ✏️ EDIT
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="red"
+                        style="margin:0;padding:11px 3px;font-size:13px;"
+                        data-id="${selamatAtributTuntutan(x.idTuntutan)}"
+                        data-bulan="${selamatAtributTuntutan(x.bulan || bulanDipilih)}"
+                        onclick="padamSejarahKrew(this)">
+
+                        🗑️ PADAM
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </details>
+
+        `;
+
+    });
+
+    html+=`
+
+        </div>
+
+    </details>
+
+    `;
 
 });
 
+// ======================================
+// MENU UTAMA - FIXED BOTTOM KEMAS
+// ======================================
 
 html+=`
+
+<div style="
+    position:fixed;
+    left:50%;
+    transform:translateX(-50%);
+    bottom:0;
+    width:min(430px,100%);
+    box-sizing:border-box;
+    z-index:99999;
+    padding:10px 20px calc(12px + env(safe-area-inset-bottom));
+    background:#eef5ff;
+">
+
+    <button
+        type="button"
+        class="back"
+        onclick="bukaMenu()"
+        style="
+            width:100%;
+            max-width:390px;
+            display:block;
+            margin:0 auto;
+            padding:15px;
+            border-radius:15px;
+            box-shadow:0 3px 10px rgba(0,0,0,0.15);
+        ">
+
+        ⬅️ MENU UTAMA
+
+    </button>
 
 </div>
-
-`;
-
-});
-
-html+=`
-
-<button
-
-class="back"
-
-onclick="bukaMenu()">
-
-⬅️ Menu Utama
-
-</button>
 
 </div>
 
